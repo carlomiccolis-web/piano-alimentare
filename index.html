@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Alimentare — Carlo Miccolis</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F7F3ED; --cream-dark:#EDE8DF; --green:#3D6B4F;
+  --green-light:#6A9E7A; --green-pale:#E8F0EA; --text:#2C2C2C;
+  --text-light:#666; --gold:#B5924C; --white:#FFFFFF; --border:#D9D2C5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);font-weight:300;}
+
+/* ── RADIO INPUTS NASCOSTI (per tab CSS-only) ── */
+.tab-radio{display:none;}
+
+/* ── HERO ── */
+.hero{background:var(--green);padding:52px 32px 44px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(106,158,122,.3) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 30%,rgba(181,146,76,.15) 0%,transparent 50%);}
+.hero-inner{position:relative;z-index:1;}
+.logo-mark{display:inline-block;width:52px;height:52px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  line-height:52px;font-size:20px;margin-bottom:18px;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(24px,5vw,42px);
+  color:#fff;letter-spacing:.02em;margin-bottom:6px;}
+.hero h1 em{font-style:italic;color:rgba(255,255,255,.75);}
+.hero p{font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.12em;text-transform:uppercase;}
+.deficit-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:100px;
+  padding:7px 18px;margin-top:16px;font-size:12px;color:rgba(255,255,255,.85);letter-spacing:.06em;}
+.deficit-badge span{color:#A8D5B5;font-weight:500;}
+
+/* ── TAB NAV (sticky, usa <label>) ── */
+.tab-nav{background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;justify-content:center;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);overflow-x:auto;}
+.tab-btn{padding:15px 18px;border:none;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;
+  color:var(--text-light);letter-spacing:.08em;text-transform:uppercase;
+  border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;
+  flex-shrink:0;display:inline-block;user-select:none;}
+.tab-btn:hover{color:var(--text);}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;
+  background:var(--border);color:var(--text-light);font-size:10px;font-weight:500;
+  width:18px;height:18px;border-radius:50%;margin-left:5px;vertical-align:middle;
+  transition:all .3s;}
+.tab-badge.active{background:var(--green);color:#fff;}
+
+/* ── CSS-ONLY TAB ACTIVE STATES ── */
+#r-colazioni:checked ~ .tab-nav label[for="r-colazioni"],
+#r-pranzi:checked    ~ .tab-nav label[for="r-pranzi"],
+#r-cene:checked      ~ .tab-nav label[for="r-cene"],
+#r-spuntini:checked  ~ .tab-nav label[for="r-spuntini"],
+#r-lista:checked     ~ .tab-nav label[for="r-lista"],
+#r-regole:checked    ~ .tab-nav label[for="r-regole"]
+{color:var(--green);border-bottom-color:var(--green);font-weight:500;}
+
+/* ── TAB PANELS ── */
+.tab-panels{min-height:60vh;}
+.tab-panel{display:none;}
+#r-colazioni:checked ~ .tab-panels #colazioni,
+#r-pranzi:checked    ~ .tab-panels #pranzi,
+#r-cene:checked      ~ .tab-panels #cene,
+#r-spuntini:checked  ~ .tab-panels #spuntini,
+#r-lista:checked     ~ .tab-panels #lista,
+#r-regole:checked    ~ .tab-panels #regole
+{display:block;}
+
+/* ── INTRO STRIP ── */
+.intro-strip{background:var(--green-pale);border-bottom:1px solid #C8DCD0;padding:14px 24px;}
+.intro-strip p{font-size:12.5px;color:var(--green);line-height:1.6;}
+.intro-strip strong{font-weight:500;}
+
+/* ── SECTION ── */
+.section{max-width:900px;margin:0 auto;padding:32px 18px 52px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;
+  color:var(--green);margin-bottom:4px;}
+.section-title em{font-style:italic;}
+.section-sub{font-size:12px;color:var(--text-light);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:26px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+
+/* ── MEAL CARD ── */
+.meal-grid{display:grid;gap:16px;}
+.meal-card{background:var(--white);border-radius:14px;border:1px solid var(--border);
+  overflow:hidden;transition:box-shadow .2s,border-color .2s;}
+.meal-card:hover{box-shadow:0 4px 20px rgba(61,107,79,.1);}
+.meal-card.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(61,107,79,.15);}
+.meal-header{padding:16px 18px 14px;display:flex;align-items:center;
+  border-bottom:1px solid var(--cream-dark);gap:10px;}
+.meal-header-info{flex:1;min-width:0;}
+.meal-day{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);background:var(--green-pale);padding:3px 10px;border-radius:100px;
+  display:inline-block;margin-bottom:5px;}
+.meal-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;
+  color:var(--text);line-height:1.3;}
+.meal-kcal{font-size:11px;font-weight:500;color:var(--gold);letter-spacing:.06em;
+  white-space:nowrap;background:#FDF6EB;padding:4px 10px;border-radius:100px;
+  border:1px solid #E8D9B8;flex-shrink:0;}
+
+/* ── MEAL CHECKBOX ── */
+.meal-chk-wrap{flex-shrink:0;}
+.meal-chk{display:none;}
+.meal-chk-lbl{display:flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:9px;border:2px solid var(--border);
+  cursor:pointer;transition:all .25s;background:var(--cream);flex-shrink:0;}
+.meal-chk-lbl:hover{border-color:var(--green-light);background:var(--green-pale);}
+.meal-chk:checked + .meal-chk-lbl{background:var(--green);border-color:var(--green);}
+.meal-chk:checked + .meal-chk-lbl::after{content:'✓';color:#fff;font-size:15px;font-weight:700;}
+.meal-chk-lbl::after{content:'';}
+
+/* ── MEAL BODY ── */
+.meal-body{padding:16px 18px;}
+.ingredient-list{list-style:none;}
+.ingredient-item{display:flex;align-items:baseline;justify-content:space-between;
+  padding:8px 0;border-bottom:1px solid var(--cream-dark);gap:10px;}
+.ingredient-item:last-child{border-bottom:none;}
+.ing-name{font-size:13.5px;color:var(--text);line-height:1.4;flex:1;}
+.ing-sub{font-size:11px;color:var(--text-light);margin-top:2px;}
+.ing-weight{font-size:13px;font-weight:500;color:var(--green);white-space:nowrap;}
+.meal-note{margin-top:12px;padding:10px 12px;background:var(--green-pale);
+  border-radius:8px;font-size:12px;color:var(--green);line-height:1.6;}
+.meal-note strong{font-weight:500;}
+.macros-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.macro-pill{flex:1;min-width:64px;text-align:center;padding:9px 4px;
+  border-radius:10px;background:var(--cream);border:1px solid var(--border);}
+.macro-pill .val{font-size:14px;font-weight:500;color:var(--text);display:block;}
+.macro-pill .lbl{font-size:10px;color:var(--text-light);letter-spacing:.07em;
+  text-transform:uppercase;margin-top:2px;display:block;}
+.macro-pill.prot .val{color:#3D6B4F;}
+.macro-pill.carb .val{color:#B5924C;}
+.macro-pill.fat  .val{color:#8B6DA0;}
+
+/* ── SNACK CARDS ── */
+.snack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.snack-card{background:var(--white);border-radius:12px;border:1px solid var(--border);
+  overflow:hidden;transition:box-shadow .2s,border-color .2s;}
+.snack-card.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(61,107,79,.15);}
+.snack-header{padding:14px 16px 12px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--cream-dark);gap:8px;}
+.snack-header-info{flex:1;}
+.snack-num{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);display:block;margin-bottom:4px;}
+.snack-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;}
+.snack-body{padding:14px 16px;}
+.snack-items{list-style:none;}
+.snack-item{display:flex;justify-content:space-between;padding:6px 0;
+  border-bottom:1px solid var(--cream-dark);font-size:13px;}
+.snack-item:last-of-type{border-bottom:none;}
+.snack-kcal{margin-top:10px;text-align:right;font-size:11px;font-weight:500;
+  color:var(--gold);letter-spacing:.06em;}
+
+/* ── SHOPPING LIST ── */
+.shop-hero{background:var(--green-pale);border-bottom:1px solid #C8DCD0;padding:18px 24px;}
+.shop-hero p{font-size:13px;color:var(--green);line-height:1.7;}
+.shop-hero strong{font-weight:500;}
+.shop-empty{text-align:center;padding:56px 20px;}
+.shop-empty-icon{font-size:48px;margin-bottom:16px;}
+.shop-empty h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;
+  color:var(--green);margin-bottom:8px;}
+.shop-empty p{font-size:14px;color:var(--text-light);line-height:1.6;max-width:320px;margin:0 auto;}
+.shop-controls{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.shop-count{font-size:13px;color:var(--text-light);}
+.shop-count strong{color:var(--green);font-weight:500;}
+.btn-reset{padding:8px 16px;border:1px solid var(--border);border-radius:8px;
+  background:var(--white);font-size:12px;color:var(--text-light);cursor:pointer;
+  font-family:'DM Sans',sans-serif;letter-spacing:.06em;transition:all .2s;}
+.btn-reset:hover{border-color:#C0392B;color:#C0392B;}
+.cat-group{margin-bottom:22px;}
+.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  padding-bottom:8px;border-bottom:2px solid var(--border);}
+.cat-icon{font-size:20px;}
+.cat-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--green);}
+.cat-count{font-size:11px;color:var(--text-light);background:var(--cream-dark);
+  padding:2px 8px;border-radius:100px;}
+
+/* ── SHOPPING ITEMS ── */
+.shop-item{display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:var(--white);border:1px solid var(--border);border-radius:10px;
+  margin-bottom:8px;transition:all .2s;}
+.shop-item:hover{border-color:var(--green-light);}
+.shop-item.bought{opacity:.45;background:var(--cream);}
+.shop-chk{display:none;}
+.shop-chk-lbl{display:flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--border);
+  cursor:pointer;flex-shrink:0;transition:all .2s;background:var(--white);}
+.shop-chk-lbl:hover{border-color:var(--green-light);}
+.shop-chk:checked + .shop-chk-lbl{background:var(--green-light);border-color:var(--green-light);}
+.shop-chk:checked + .shop-chk-lbl::after{content:'✓';color:#fff;font-size:12px;font-weight:700;}
+.shop-chk-lbl::after{content:'';}
+.shop-item-info{flex:1;}
+.shop-item-name{font-size:14px;color:var(--text);line-height:1.3;}
+.shop-item.bought .shop-item-name{text-decoration:line-through;color:var(--text-light);}
+.shop-item-sources{font-size:11px;color:var(--text-light);margin-top:3px;}
+.src-tag{display:inline-block;background:var(--cream-dark);color:var(--text-light);
+  font-size:10px;padding:1px 6px;border-radius:4px;margin-right:3px;}
+.shop-item-qty{font-size:14px;font-weight:500;color:var(--green);white-space:nowrap;flex-shrink:0;}
+.shop-item.bought .shop-item-qty{color:var(--text-light);}
+
+/* noscript fallback */
+.noscript-box{background:#FEF9EB;border:1px solid #E8D9B8;border-radius:14px;
+  padding:28px;text-align:center;margin:32px 0;}
+.noscript-box h3{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);margin-bottom:10px;}
+.noscript-box p{font-size:14px;color:var(--text-light);line-height:1.7;}
+.noscript-box code{background:var(--cream-dark);padding:2px 6px;border-radius:4px;font-size:13px;}
+
+/* ── RULES ── */
+.summary-box{background:var(--green);color:#fff;border-radius:14px;padding:24px;margin-bottom:24px;}
+.summary-box h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;margin-bottom:14px;opacity:.9;}
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.sum-item{text-align:center;}
+.sum-item .v{font-size:22px;font-weight:300;display:block;color:#A8D5B5;}
+.sum-item .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin-top:3px;display:block;}
+.rule-list{margin-top:16px;}
+.rule-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;
+  border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.6;color:rgba(255,255,255,.8);}
+.rule-icon{font-size:15px;flex-shrink:0;}
+
+@media(max-width:600px){
+  .tab-btn{padding:13px 10px;font-size:11px;}
+  .sum-grid{grid-template-columns:repeat(2,1fr);}
+  .section{padding:22px 14px 44px;}
+  .hero{padding:38px 16px 34px;}
+  .snack-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ RADIO INPUTS (CSS tab switching, devono essere prima della nav) ══ -->
+<input type="radio" name="tab" id="r-colazioni" class="tab-radio" checked>
+<input type="radio" name="tab" id="r-pranzi"    class="tab-radio">
+<input type="radio" name="tab" id="r-cene"      class="tab-radio">
+<input type="radio" name="tab" id="r-spuntini"  class="tab-radio">
+<input type="radio" name="tab" id="r-lista"     class="tab-radio">
+<input type="radio" name="tab" id="r-regole"    class="tab-radio">
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="logo-mark">🥗</div>
+    <h1>Piano Alimentare<br><em>Carlo Miccolis</em></h1>
+    <p>Metodo CorpoSostenibile — Deficit Calorico Sostenibile</p>
+    <div class="deficit-badge">
+      Media: <span>~1.550 kcal</span>&nbsp;·&nbsp;Deficit: <span>~450–550 kcal/die</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB NAV (label → radio) ══ -->
+<nav class="tab-nav">
+  <label for="r-colazioni" class="tab-btn">Colazioni</label>
+  <label for="r-pranzi"    class="tab-btn">Pranzi</label>
+  <label for="r-cene"      class="tab-btn">Cene</label>
+  <label for="r-spuntini"  class="tab-btn">Spuntini</label>
+  <label for="r-lista"     class="tab-btn">🛒 Lista Spesa <span class="tab-badge" id="cartBadge">0</span></label>
+  <label for="r-regole"    class="tab-btn">Regole</label>
+</nav>
+
+<!-- ══ TAB PANELS ══ -->
+<div class="tab-panels">
+
+  <!-- COLAZIONI -->
+  <div class="tab-panel" id="colazioni">
+    <div class="intro-strip"><p>🌅 <strong>7 Colazioni</strong> — 390–430 kcal · Spunta ✓ il piatto per aggiungerlo alla lista della spesa.</p></div>
+    <div class="section">
+      <div class="section-title">Le tue <em>Colazioni</em></div>
+      <div class="section-sub">Seleziona i piatti che vuoi pianificare</div>
+      <div class="meal-grid" id="grid-colazioni"></div>
+    </div>
+  </div>
+
+  <!-- PRANZI -->
+  <div class="tab-panel" id="pranzi">
+    <div class="intro-strip"><p>☀️ <strong>7 Pranzi</strong> — 510–545 kcal · Carboidrati complessi + proteine magre + verdure.</p></div>
+    <div class="section">
+      <div class="section-title">I tuoi <em>Pranzi</em></div>
+      <div class="section-sub">Seleziona i piatti che vuoi pianificare</div>
+      <div class="meal-grid" id="grid-pranzi"></div>
+    </div>
+  </div>
+
+  <!-- CENE -->
+  <div class="tab-panel" id="cene">
+    <div class="intro-strip"><p>🌙 <strong>7 Cene</strong> — 455–510 kcal · Proteine protagoniste, carboidrati ridotti.</p></div>
+    <div class="section">
+      <div class="section-title">Le tue <em>Cene</em></div>
+      <div class="section-sub">Seleziona i piatti che vuoi pianificare</div>
+      <div class="meal-grid" id="grid-cene"></div>
+    </div>
+  </div>
+
+  <!-- SPUNTINI -->
+  <div class="tab-panel" id="spuntini">
+    <div class="intro-strip"><p>🍎 <strong>7 Spuntini opzionali</strong> — 100–150 kcal · Solo se hai fame fisica reale.</p></div>
+    <div class="section">
+      <div class="section-title">I tuoi <em>Spuntini</em></div>
+      <div class="section-sub">Seleziona gli spuntini che vuoi pianificare</div>
+      <div class="snack-grid" id="grid-spuntini"></div>
+    </div>
+  </div>
+
+  <!-- LISTA DELLA SPESA -->
+  <div class="tab-panel" id="lista">
+    <div class="shop-hero">
+      <p>🛒 <strong>Lista della Spesa automatica</strong> — Ingredienti sommati e raggruppati per categoria. Spunta gli ingredienti già acquistati.</p>
+    </div>
+    <div class="section">
+      <div class="section-title">La tua <em>Lista della Spesa</em></div>
+      <div class="section-sub">Aggiornata in tempo reale in base ai piatti selezionati</div>
+      <noscript>
+        <div class="noscript-box">
+          <h3>⚠️ JavaScript necessario</h3>
+          <p>La lista della spesa richiede JavaScript attivo.<br><br>
+          Apri il file con <strong>Safari</strong> per usare questa funzione:<br><br>
+          Vai in <strong>Files</strong> → tieni premuto il file → <strong>Condividi</strong> → cerca <strong>Safari</strong> nella riga in alto. Se non lo trovi, scorri a destra fino a <strong>"Altro"</strong> e abilitalo.</p>
+        </div>
+      </noscript>
+      <div id="shopContent"></div>
+    </div>
+  </div>
+
+  <!-- REGOLE -->
+  <div class="tab-panel" id="regole">
+    <div class="section">
+      <div class="section-title">Le <em>Regole d'oro</em></div>
+      <div class="section-sub">Segui queste regole ogni giorno — sono la chiave del risultato</div>
+      <div class="summary-box">
+        <h3>📊 Media giornaliera del piano</h3>
+        <div class="sum-grid">
+          <div class="sum-item"><span class="v">~1.550</span><span class="l">Kcal totali</span></div>
+          <div class="sum-item"><span class="v">~130 g</span><span class="l">Proteine</span></div>
+          <div class="sum-item"><span class="v">~155 g</span><span class="l">Carboidrati</span></div>
+          <div class="sum-item"><span class="v">~50 g</span><span class="l">Grassi</span></div>
+        </div>
+        <div class="rule-list">
+          <div class="rule-item"><span class="rule-icon">🔥</span><div>Deficit stimato di <strong>400–600 kcal/die</strong>. Dimagrimento atteso: <strong>0,4–0,6 kg a settimana</strong> senza perdere massa muscolare.</div></div>
+          <div class="rule-item"><span class="rule-icon">⚡</span><div>Con spuntino aggiunto: circa <strong>1.680–1.700 kcal/die</strong> — rimane in deficit confortevole.</div></div>
+        </div>
+      </div>
+      <div id="rules-list"></div>
+    </div>
+  </div>
+
+</div><!-- /tab-panels -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATI
+// ═══════════════════════════════════════════════════
+var CATS = {
+  proteine:    {label:'Proteine',          icon:'🥩', order:1},
+  latticini:   {label:'Latticini & Uova',  icon:'🥛', order:2},
+  carboidrati: {label:'Carboidrati & Cereali', icon:'🌾', order:3},
+  verdure:     {label:'Verdure',           icon:'🥦', order:4},
+  frutta:      {label:'Frutta',            icon:'🍎', order:5},
+  grassi:      {label:'Grassi & Frutta Secca', icon:'🫒', order:6},
+  aromi:       {label:'Aromi & Dispensa',  icon:'🧂', order:7}
+};
+
+var meals = {
+  colazioni:[
+    {id:'c1',day:'Giorno 1',name:'Pane tostato, uova strapazzate & avocado',kcal:420,macros:{p:18,c:44,g:15},
+     ingredients:[
+      {name:'Pane integrale di segale',qty:65,unit:'g',cat:'carboidrati',note:'tostato, 2 fette'},
+      {name:'Uova intere',qty:2,unit:'uova',cat:'latticini',note:'strapazzate senza grassi'},
+      {name:'Avocado maturo',qty:50,unit:'g',cat:'grassi',note:'schiacciato con limone'},
+      {name:'Mela verde',qty:150,unit:'g',cat:'frutta',note:'a fette'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'c2',day:'Giorno 2',name:'Porridge di avena con yogurt greco & fragole',kcal:415,macros:{p:19,c:47,g:12},
+     ingredients:[
+      {name:"Fiocchi d'avena",qty:55,unit:'g',cat:'carboidrati',note:'cotti in acqua'},
+      {name:'Yogurt greco bianco 0%',qty:150,unit:'g',cat:'latticini',note:'a freddo sul porridge'},
+      {name:'Noci sgusciate',qty:15,unit:'g',cat:'grassi',note:'tritate'},
+      {name:'Fragole fresche',qty:150,unit:'g',cat:'frutta',note:'a pezzetti'},
+      {name:'Cannella in polvere',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'c3',day:'Giorno 3',name:'Toast integrale con prosciutto crudo & Philadelphia light',kcal:400,macros:{p:20,c:44,g:10},
+     ingredients:[
+      {name:'Pane integrale di segale',qty:65,unit:'g',cat:'carboidrati',note:'tostato, 2 fette'},
+      {name:'Prosciutto crudo DOP',qty:50,unit:'g',cat:'proteine',note:'sgrassato, 3–4 fette'},
+      {name:'Philadelphia light',qty:30,unit:'g',cat:'latticini',note:'spalmato'},
+      {name:'Kiwi',qty:150,unit:'g',cat:'frutta',note:'2 frutti medi'}]},
+    {id:'c4',day:'Giorno 4',name:'Kefir & avena con cioccolato fondente e mirtilli',kcal:430,macros:{p:15,c:48,g:14},
+     ingredients:[
+      {name:'Kefir bianco',qty:200,unit:'ml',cat:'latticini',note:'agitato'},
+      {name:"Fiocchi d'avena",qty:45,unit:'g',cat:'carboidrati',note:'mescolare nel kefir'},
+      {name:'Cioccolato fondente 85%',qty:15,unit:'g',cat:'grassi',note:'grattugiato'},
+      {name:'Mirtilli freschi',qty:100,unit:'g',cat:'frutta',note:''}]},
+    {id:'c5',day:'Giorno 5',name:'Chia pudding con yogurt, mandorle & banana',kcal:420,macros:{p:18,c:42,g:14},
+     ingredients:[
+      {name:'Semi di chia',qty:28,unit:'g',cat:'carboidrati',note:'prep serale con latte'},
+      {name:'Latte parzialmente scremato',qty:150,unit:'ml',cat:'latticini',note:'per gonfiare i semi'},
+      {name:'Yogurt greco bianco 0%',qty:100,unit:'g',cat:'latticini',note:'sopra al pudding'},
+      {name:'Mandorle non salate',qty:15,unit:'g',cat:'grassi',note:'intere'},
+      {name:'Banana matura',qty:70,unit:'g',cat:'frutta',note:'metà, a rondelle'}]},
+    {id:'c6',day:'Giorno 6',name:'Pancake proteici con burro di mandorle & arancia',kcal:415,macros:{p:25,c:38,g:11},
+     ingredients:[
+      {name:"Farina d'avena",qty:45,unit:'g',cat:'carboidrati',note:'base pancake'},
+      {name:'Albumi',qty:120,unit:'g',cat:'latticini',note:'circa 4 albumi'},
+      {name:'Yogurt greco bianco 0%',qty:60,unit:'g',cat:'latticini',note:"nell'impasto"},
+      {name:'Burro di mandorle 100%',qty:15,unit:'g',cat:'grassi',note:'topping'},
+      {name:'Arancia',qty:180,unit:'g',cat:'frutta',note:'a fette'}]},
+    {id:'c7',day:'Giorno 7',name:'Pancarrè integrale con ricotta, miele & pera',kcal:395,macros:{p:14,c:54,g:9},
+     ingredients:[
+      {name:'Pancarrè integrale',qty:60,unit:'g',cat:'carboidrati',note:'tostato, 2 fette'},
+      {name:'Ricotta vaccina',qty:80,unit:'g',cat:'latticini',note:'spalmata'},
+      {name:'Miele millefiori',qty:10,unit:'g',cat:'aromi',note:'filo sottile'},
+      {name:'Pera',qty:160,unit:'g',cat:'frutta',note:'abate o kaiser'}]}
+  ],
+  pranzi:[
+    {id:'p1',day:'Giorno 1',name:'Riso integrale con petto di pollo & zucchine trifolate',kcal:530,macros:{p:40,c:58,g:12},
+     ingredients:[
+      {name:'Riso integrale',qty:70,unit:'g',cat:'carboidrati',note:'crudo'},
+      {name:'Petto di pollo',qty:150,unit:'g',cat:'proteine',note:'grigliato'},
+      {name:'Zucchine',qty:200,unit:'g',cat:'verdure',note:'a rondelle, saltate'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Aglio',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Prezzemolo',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'p2',day:'Giorno 2',name:'Pasta integrale al tonno con pomodori freschi',kcal:520,macros:{p:38,c:55,g:11},
+     ingredients:[
+      {name:'Pasta integrale',qty:70,unit:'g',cat:'carboidrati',note:'cruda'},
+      {name:'Tonno al naturale sgocciolato',qty:120,unit:'g',cat:'proteine',note:'scolare bene'},
+      {name:'Pomodori ciliegino',qty:150,unit:'g',cat:'verdure',note:'tagliati a metà'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Basilico fresco',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Aglio',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'p3',day:'Giorno 3',name:'Pane integrale con salmone & avocado su insalata',kcal:540,macros:{p:30,c:40,g:22},
+     ingredients:[
+      {name:'Pane integrale di segale',qty:70,unit:'g',cat:'carboidrati',note:'tostato'},
+      {name:'Salmone affumicato',qty:100,unit:'g',cat:'proteine',note:'peso netto'},
+      {name:'Avocado maturo',qty:60,unit:'g',cat:'grassi',note:'a fette'},
+      {name:'Insalata mista',qty:100,unit:'g',cat:'verdure',note:'rucola, songino'},
+      {name:'Pomodori ciliegino',qty:80,unit:'g',cat:'verdure',note:'a metà'},
+      {name:'Olio extravergine di oliva',qty:8,unit:'ml',cat:'grassi',note:'con limone'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'p4',day:'Giorno 4',name:'Farro con gamberetti & verdure grigliate',kcal:515,macros:{p:38,c:56,g:11},
+     ingredients:[
+      {name:'Farro perlato',qty:70,unit:'g',cat:'carboidrati',note:'crudo'},
+      {name:'Gamberetti sgusciati',qty:180,unit:'g',cat:'proteine',note:'surgelati'},
+      {name:'Peperoni misti',qty:150,unit:'g',cat:'verdure',note:'grigliati'},
+      {name:'Zucchine',qty:80,unit:'g',cat:'verdure',note:'grigliate'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'}]},
+    {id:'p5',day:'Giorno 5',name:'Insalatona di tonno con gallette integrali',kcal:500,macros:{p:40,c:40,g:12},
+     ingredients:[
+      {name:'Tonno al naturale sgocciolato',qty:160,unit:'g',cat:'proteine',note:'porzione abbondante'},
+      {name:'Cavolo rosso',qty:100,unit:'g',cat:'verdure',note:'tagliato sottile'},
+      {name:'Pomodori ramati',qty:120,unit:'g',cat:'verdure',note:'a spicchi'},
+      {name:'Cetrioli',qty:100,unit:'g',cat:'verdure',note:'a rondelle'},
+      {name:'Gallette di riso integrali',qty:40,unit:'g',cat:'carboidrati',note:'4 gallette'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'condimento'},
+      {name:'Aceto di mele',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'p6',day:'Giorno 6',name:'Pasta di grano saraceno con fagioli & pomodoro',kcal:525,macros:{p:22,c:72,g:10},
+     ingredients:[
+      {name:'Pasta di grano saraceno',qty:65,unit:'g',cat:'carboidrati',note:'cruda'},
+      {name:'Fagioli cannellini lessati',qty:100,unit:'g',cat:'proteine',note:'scolati e sciacquati'},
+      {name:'Passata di pomodoro',qty:150,unit:'g',cat:'verdure',note:'sugo veloce'},
+      {name:'Cipolla',qty:40,unit:'g',cat:'verdure',note:'mezza, tritata'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Aglio',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'p7',day:'Giorno 7',name:'Riso basmati con straccetti di tacchino & peperoni',kcal:545,macros:{p:42,c:62,g:12},
+     ingredients:[
+      {name:'Riso basmati',qty:70,unit:'g',cat:'carboidrati',note:'crudo'},
+      {name:'Petto di tacchino',qty:160,unit:'g',cat:'proteine',note:'a striscioline'},
+      {name:'Peperoni misti',qty:200,unit:'g',cat:'verdure',note:'julienne'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Curry o curcuma',qty:0,unit:'q.b.',cat:'aromi',note:'1 cucchiaino'}]}
+  ],
+  cene:[
+    {id:'ce1',day:'Giorno 1',name:'Orata al forno con patate & broccoli al vapore',kcal:480,macros:{p:38,c:32,g:15},
+     ingredients:[
+      {name:'Orata filetto',qty:180,unit:'g',cat:'proteine',note:'peso netto'},
+      {name:'Patate a pasta gialla',qty:160,unit:'g',cat:'carboidrati',note:'crudo, al forno'},
+      {name:'Broccoli',qty:200,unit:'g',cat:'verdure',note:'al vapore 12 min'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Rosmarino',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'ce2',day:'Giorno 2',name:'Petto di tacchino con pane & spinaci saltati',kcal:455,macros:{p:44,c:26,g:12},
+     ingredients:[
+      {name:'Petto di tacchino',qty:170,unit:'g',cat:'proteine',note:'in padella'},
+      {name:'Pane integrale di segale',qty:45,unit:'g',cat:'carboidrati',note:'1 fetta tostata'},
+      {name:'Spinaci freschi',qty:250,unit:'g',cat:'verdure',note:'saltati con aglio'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Aglio',qty:0,unit:'q.b.',cat:'aromi',note:''}]},
+    {id:'ce3',day:'Giorno 3',name:'Frittata di spinaci & pane ai cereali',kcal:460,macros:{p:32,c:28,g:16},
+     ingredients:[
+      {name:'Uova intere',qty:2,unit:'uova',cat:'latticini',note:'2 uova'},
+      {name:'Albumi',qty:100,unit:'g',cat:'latticini',note:'da 3 uova'},
+      {name:'Spinaci freschi',qty:150,unit:'g',cat:'verdure',note:'appassiti'},
+      {name:'Pane ai multicereali',qty:50,unit:'g',cat:'carboidrati',note:'1 fetta tostata'},
+      {name:'Olio extravergine di oliva',qty:8,unit:'ml',cat:'grassi',note:'in padella'}]},
+    {id:'ce4',day:'Giorno 4',name:'Spigola al vapore con cous cous & asparagi',kcal:505,macros:{p:42,c:40,g:13},
+     ingredients:[
+      {name:'Filetto di spigola',qty:200,unit:'g',cat:'proteine',note:'al vapore'},
+      {name:'Cous cous integrale',qty:50,unit:'g',cat:'carboidrati',note:'reidrata 1:1.5'},
+      {name:'Asparagi',qty:200,unit:'g',cat:'verdure',note:'al vapore 8 min'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Prezzemolo',qty:0,unit:'q.b.',cat:'aromi',note:'o aneto'}]},
+    {id:'ce5',day:'Giorno 5',name:'Hamburger di manzo magro con patata dolce & zucchine',kcal:470,macros:{p:34,c:38,g:14},
+     ingredients:[
+      {name:'Hamburger di manzo magro 5%',qty:130,unit:'g',cat:'proteine',note:'grigliato'},
+      {name:'Patata dolce',qty:150,unit:'g',cat:'carboidrati',note:'spicchi al forno'},
+      {name:'Zucchine',qty:150,unit:'g',cat:'verdure',note:'grigliate'},
+      {name:'Olio extravergine di oliva',qty:8,unit:'ml',cat:'grassi',note:'a crudo'}]},
+    {id:'ce6',day:'Giorno 6',name:'Merluzzo al forno con riso integrale & carote',kcal:490,macros:{p:46,c:48,g:12},
+     ingredients:[
+      {name:'Merluzzo',qty:220,unit:'g',cat:'proteine',note:'al forno 180°'},
+      {name:'Riso integrale',qty:55,unit:'g',cat:'carboidrati',note:'crudo'},
+      {name:'Carote',qty:200,unit:'g',cat:'verdure',note:'al vapore'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Erbe aromatiche miste',qty:0,unit:'q.b.',cat:'aromi',note:'timo, origano'}]},
+    {id:'ce7',day:'Giorno 7',name:'Pollo al forno con quinoa & melanzane grigliate',kcal:510,macros:{p:40,c:44,g:14},
+     ingredients:[
+      {name:'Petto di pollo',qty:160,unit:'g',cat:'proteine',note:'marinato con erbe'},
+      {name:'Quinoa',qty:55,unit:'g',cat:'carboidrati',note:'cruda, sciacquare'},
+      {name:'Melanzane',qty:200,unit:'g',cat:'verdure',note:'grigliate'},
+      {name:'Pomodori ramati',qty:100,unit:'g',cat:'verdure',note:'freschi'},
+      {name:'Olio extravergine di oliva',qty:10,unit:'ml',cat:'grassi',note:'a crudo'},
+      {name:'Limone',qty:0,unit:'q.b.',cat:'aromi',note:''},
+      {name:'Erbe aromatiche miste',qty:0,unit:'q.b.',cat:'aromi',note:'timo, rosmarino'}]}
+  ],
+  spuntini:[
+    {id:'s1',day:'Spuntino 1',name:'Yogurt greco & mirtilli',kcal:100,macros:{p:11,c:13,g:0},
+     ingredients:[
+      {name:'Yogurt greco bianco 0%',qty:100,unit:'g',cat:'latticini',note:''},
+      {name:'Mirtilli freschi',qty:80,unit:'g',cat:'frutta',note:''}]},
+    {id:'s2',day:'Spuntino 2',name:'Mela verde & mandorle',kcal:150,macros:{p:4,c:22,g:9},
+     ingredients:[
+      {name:'Mela verde',qty:150,unit:'g',cat:'frutta',note:''},
+      {name:'Mandorle non salate',qty:15,unit:'g',cat:'grassi',note:''}]},
+    {id:'s3',day:'Spuntino 3',name:'Kiwi & noci',kcal:145,macros:{p:3,c:20,g:7},
+     ingredients:[
+      {name:'Kiwi',qty:160,unit:'g',cat:'frutta',note:'2 frutti'},
+      {name:'Noci sgusciate',qty:15,unit:'g',cat:'grassi',note:'3 gherigli'}]},
+    {id:'s4',day:'Spuntino 4',name:'Fiocchi di latte & fragole',kcal:105,macros:{p:13,c:10,g:1},
+     ingredients:[
+      {name:'Fiocchi di latte magri',qty:100,unit:'g',cat:'latticini',note:''},
+      {name:'Fragole fresche',qty:100,unit:'g',cat:'frutta',note:''}]},
+    {id:'s5',day:'Spuntino 5',name:'Gallette integrali & crema di mandorle',kcal:145,macros:{p:4,c:15,g:9},
+     ingredients:[
+      {name:'Gallette di riso integrali',qty:20,unit:'g',cat:'carboidrati',note:'2 gallette'},
+      {name:'Crema di mandorle 100%',qty:15,unit:'g',cat:'grassi',note:'senza zuccheri'}]},
+    {id:'s6',day:'Spuntino 6',name:'Parmareggio snack & pesca',kcal:115,macros:{p:8,c:14,g:3},
+     ingredients:[
+      {name:'Parmareggio snack',qty:25,unit:'g',cat:'latticini',note:'1 monoporzione'},
+      {name:'Pesca matura',qty:150,unit:'g',cat:'frutta',note:''}]},
+    {id:'s7',day:'Spuntino 7',name:'Kefir da bere',kcal:135,macros:{p:7,c:11,g:6},
+     ingredients:[
+      {name:'Kefir bianco',qty:200,unit:'ml',cat:'latticini',note:'da bere'},
+      {name:'Cioccolato fondente 85%',qty:5,unit:'g',cat:'grassi',note:'a scaglie, opzionale'}]}
+  ]
+};
+
+var RULES=[
+  ['Regola 1','Pesa sempre a crudo','Tutti i cereali, pasta, riso, farro, cous cous, quinoa vanno pesati <strong>a crudo</strong>. La pasta quasi raddoppia il peso in cottura. Per verdure e proteine il peso è netto (già pulite, senza scarti).'],
+  ['Regola 2','Olio: 1 cucchiaio a pasto, sempre a crudo','10 ml di olio EVO a pasto (1 cucchiaio raso). Mai due. <strong>Non cuocere nell\'olio</strong> — usa padella antiaderente, acqua, limone, forno o vapore. È spesso il punto che fa la differenza tra stagnazione e progresso.'],
+  ['Regola 3','2 litri d\'acqua ogni giorno','Distribuiti durante la giornata. Vanno bene tisane, tè verde, acqua aromatizzata. Il tè verde prima dei pasti aiuta a controllare l\'appetito.'],
+  ['Regola 4','Movimento: 30 minuti intensi, 5 volte a settimana','Non la camminata blanda. <strong>Camminata veloce a 5,5–6 km/h</strong>, cyclette, nuoto. Ideale: 3 sessioni cardio + 2 sessioni di esercizi col proprio peso.'],
+  ['Regola 5','Mangia lentamente: 20 minuti a pasto','Il segnale di sazietà impiega 15–20 minuti per arrivare al cervello. Appoggia le posate tra un boccone e l\'altro. Mastica almeno 15 volte per boccone.'],
+  ['Regola 6','Niente alcol nei giorni feriali','L\'alcol blocca la lipolisi per ore e stimola l\'appetito. Il weekend: massimo 1 bicchiere di vino (~120 kcal in più). Negli eventi: tieni un sorso simbolico.'],
+  ['Regola 7','Conta anche gli assaggi sul lavoro','Con la tua professione sei a contatto con il cibo continuamente. Ogni assaggio durante il servizio ha calorie. <strong>Segnalalo nel report giornaliero</strong> a CorpoSostenibile.'],
+  ['Regola 8','Dormi 7–8 ore: è parte della dieta','Dormire meno di 6 ore aumenta il cortisolo, blocca la lipolisi e aumenta la fame di 300–500 kcal il giorno dopo. Il sonno è il recupero che permette di bruciare grasso.']
+];
+
+// ═══════════════════════════════════════════════════
+// STATO
+// ═══════════════════════════════════════════════════
+var selected = {};   // mealId → true
+var bought   = {};   // ingredientKey → true
+
+// ═══════════════════════════════════════════════════
+// RENDER MEAL CARD
+// ═══════════════════════════════════════════════════
+function mealCard(m) {
+  var ings = m.ingredients.map(function(i){
+    return '<li class="ingredient-item">'+
+      '<div><div class="ing-name">'+i.name+'</div>'+(i.note?'<div class="ing-sub">'+i.note+'</div>':'')+'</div>'+
+      '<div class="ing-weight">'+(i.qty>0?i.qty+' '+i.unit:i.unit)+'</div>'+
+      '</li>';
+  }).join('');
+  return '<div class="meal-card" id="card-'+m.id+'">'+
+    '<div class="meal-header">'+
+      '<div class="meal-chk-wrap">'+
+        '<input type="checkbox" class="meal-chk" id="chk-'+m.id+'" data-meal="'+m.id+'">'+
+        '<label class="meal-chk-lbl" for="chk-'+m.id+'"></label>'+
+      '</div>'+
+      '<div class="meal-header-info">'+
+        '<span class="meal-day">'+m.day+'</span>'+
+        '<div class="meal-name">'+m.name+'</div>'+
+      '</div>'+
+      '<span class="meal-kcal">'+m.kcal+' kcal</span>'+
+    '</div>'+
+    '<div class="meal-body">'+
+      '<ul class="ingredient-list">'+ings+'</ul>'+
+      '<div class="macros-row">'+
+        '<div class="macro-pill prot"><span class="val">'+m.macros.p+' g</span><span class="lbl">Proteine</span></div>'+
+        '<div class="macro-pill carb"><span class="val">'+m.macros.c+' g</span><span class="lbl">Carboidrati</span></div>'+
+        '<div class="macro-pill fat"><span class="val">'+m.macros.g+' g</span><span class="lbl">Grassi</span></div>'+
+        '<div class="macro-pill"><span class="val">'+m.kcal+'</span><span class="lbl">Kcal</span></div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function snackCard(m) {
+  var items = m.ingredients.map(function(i){
+    return '<li class="snack-item"><span>'+i.name+'</span>'+
+      '<span style="color:var(--green);font-weight:500">'+(i.qty>0?i.qty+' '+i.unit:i.unit)+'</span></li>';
+  }).join('');
+  return '<div class="snack-card" id="card-'+m.id+'">'+
+    '<div class="snack-header">'+
+      '<div class="snack-header-info">'+
+        '<span class="snack-num">'+m.day+'</span>'+
+        '<div class="snack-name">'+m.name+'</div>'+
+      '</div>'+
+      '<div class="meal-chk-wrap">'+
+        '<input type="checkbox" class="meal-chk" id="chk-'+m.id+'" data-meal="'+m.id+'">'+
+        '<label class="meal-chk-lbl" for="chk-'+m.id+'"></label>'+
+      '</div>'+
+    '</div>'+
+    '<div class="snack-body">'+
+      '<ul class="snack-items">'+items+'</ul>'+
+      '<div class="snack-kcal">~'+m.kcal+' kcal · P:'+m.macros.p+'g · C:'+m.macros.c+'g · G:'+m.macros.g+'g</div>'+
+    '</div>'+
+  '</div>';
+}
+
+// ═══════════════════════════════════════════════════
+// SHOPPING LIST
+// ═══════════════════════════════════════════════════
+function safeKey(s){ return s.replace(/[^a-z0-9]/gi,'').toLowerCase(); }
+
+function buildAgg(){
+  var agg={};
+  var all=[].concat(meals.colazioni,meals.pranzi,meals.cene,meals.spuntini);
+  for(var i=0;i<all.length;i++){
+    var m=all[i];
+    if(!selected[m.id]) continue;
+    for(var j=0;j<m.ingredients.length;j++){
+      var ing=m.ingredients[j];
+      var k=ing.name.toLowerCase()+'___'+ing.unit;
+      if(!agg[k]) agg[k]={name:ing.name,qty:0,unit:ing.unit,cat:ing.cat,sources:[]};
+      if(ing.qty>0) agg[k].qty+=ing.qty;
+      agg[k].sources.push(m.day);
+    }
+  }
+  return agg;
+}
+
+function renderShop(){
+  var el=document.getElementById('shopContent');
+  if(!el) return;
+  var n=Object.keys(selected).length;
+  if(n===0){
+    el.innerHTML='<div class="shop-empty">'+
+      '<div class="shop-empty-icon">🛒</div>'+
+      '<h3>Lista vuota</h3>'+
+      '<p>Spunta i piatti nelle schede Colazioni, Pranzi, Cene o Spuntini per generare automaticamente la lista della spesa.</p>'+
+    '</div>';
+    return;
+  }
+  var agg=buildAgg();
+  var keys=Object.keys(agg);
+  var byCat={};
+  for(var i=0;i<keys.length;i++){
+    var item=agg[keys[i]];
+    if(!byCat[item.cat]) byCat[item.cat]=[];
+    byCat[item.cat].push({key:keys[i],item:item});
+  }
+  var catKeys=Object.keys(byCat).sort(function(a,b){
+    return (CATS[a]?CATS[a].order:99)-(CATS[b]?CATS[b].order:99);
+  });
+  var total=keys.length;
+  var boughtN=Object.keys(bought).length;
+  var html='<div class="shop-controls">'+
+    '<div class="shop-count"><strong>'+n+'</strong> piatt'+(n===1?'o':'i')+
+    ' selezionat'+(n===1?'o':'i')+' · <strong>'+total+'</strong> ingredienti'+
+    (boughtN>0?' · <strong>'+boughtN+'</strong> già spuntati':'')+
+    '</div><button class="btn-reset" id="btnReset">Azzera tutto</button></div>';
+  for(var ci=0;ci<catKeys.length;ci++){
+    var cat=catKeys[ci];
+    var catInfo=CATS[cat]||{label:cat,icon:'📦'};
+    var entries=byCat[cat];
+    html+='<div class="cat-group">'+
+      '<div class="cat-header">'+
+        '<span class="cat-icon">'+catInfo.icon+'</span>'+
+        '<span class="cat-name">'+catInfo.label+'</span>'+
+        '<span class="cat-count">'+entries.length+' voci</span>'+
+      '</div>';
+    for(var ei=0;ei<entries.length;ei++){
+      var e=entries[ei];
+      var sk=safeKey(e.key);
+      var isBought=!!bought[e.key];
+      var qtyTxt=e.item.qty>0?(Math.round(e.item.qty*10)/10)+' '+e.item.unit:e.item.unit;
+      var uniqSrc=[]; var seen={};
+      for(var si=0;si<e.item.sources.length;si++){
+        var s=e.item.sources[si];
+        if(!seen[s]){seen[s]=1;uniqSrc.push(s);}
+      }
+      var srcHTML=uniqSrc.length>1?'<div class="shop-item-sources">'+
+        uniqSrc.map(function(s){return '<span class="src-tag">'+s+'</span>';}).join('')+
+        '</div>':'';
+      html+='<div class="shop-item'+(isBought?' bought':'')+'" id="si-'+sk+'">'+
+        '<input type="checkbox" class="shop-chk" id="sc-'+sk+'" data-key="'+e.key+'"'+(isBought?' checked':'')+'>'+
+        '<label class="shop-chk-lbl" for="sc-'+sk+'"></label>'+
+        '<div class="shop-item-info">'+
+          '<div class="shop-item-name">'+e.item.name+'</div>'+srcHTML+
+        '</div>'+
+        '<div class="shop-item-qty">'+qtyTxt+'</div>'+
+      '</div>';
+    }
+    html+='</div>';
+  }
+  el.innerHTML=html;
+  var btnR=document.getElementById('btnReset');
+  if(btnR) btnR.addEventListener('click',resetAll);
+}
+
+function updateBadge(){
+  var b=document.getElementById('cartBadge');
+  if(!b) return;
+  var n=Object.keys(selected).length;
+  b.textContent=n;
+  b.className='tab-badge'+(n>0?' active':'');
+}
+
+function resetAll(){
+  selected={};
+  bought={};
+  var chks=document.querySelectorAll('.meal-chk');
+  for(var i=0;i<chks.length;i++) chks[i].checked=false;
+  var cards=document.querySelectorAll('.meal-card,.snack-card');
+  for(var i=0;i<cards.length;i++) cards[i].classList.remove('selected');
+  updateBadge();
+  renderShop();
+}
+
+// ═══════════════════════════════════════════════════
+// RULES
+// ═══════════════════════════════════════════════════
+function renderRules(){
+  var el=document.getElementById('rules-list');
+  if(!el) return;
+  el.innerHTML=RULES.map(function(r){
+    return '<div class="meal-card" style="margin-bottom:14px">'+
+      '<div class="meal-header">'+
+        '<div class="meal-header-info">'+
+          '<span class="meal-day">'+r[0]+'</span>'+
+          '<div class="meal-name">'+r[1]+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="meal-body"><p style="font-size:14px;line-height:1.7;color:var(--text-light)">'+r[2]+'</p></div>'+
+    '</div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT & EVENT DELEGATION (no inline handlers)
+// ═══════════════════════════════════════════════════
+function init(){
+  var gc=document.getElementById('grid-colazioni');
+  var gp=document.getElementById('grid-pranzi');
+  var gce=document.getElementById('grid-cene');
+  var gs=document.getElementById('grid-spuntini');
+  if(gc)  gc.innerHTML =meals.colazioni.map(mealCard).join('');
+  if(gp)  gp.innerHTML =meals.pranzi.map(mealCard).join('');
+  if(gce) gce.innerHTML=meals.cene.map(mealCard).join('');
+  if(gs)  gs.innerHTML =meals.spuntini.map(snackCard).join('');
+  renderRules();
+  renderShop();
+
+  // ── Event delegation for meal checkboxes ──
+  document.addEventListener('change', function(e){
+    var t=e.target;
+    // Meal checkbox
+    if(t.classList && t.classList.contains('meal-chk')){
+      var mid=t.getAttribute('data-meal');
+      if(t.checked) selected[mid]=true;
+      else delete selected[mid];
+      var card=document.getElementById('card-'+mid);
+      if(card) card.classList.toggle('selected',t.checked);
+      updateBadge();
+      renderShop();
+    }
+    // Shopping ingredient checkbox
+    if(t.classList && t.classList.contains('shop-chk')){
+      var k=t.getAttribute('data-key');
+      if(t.checked) bought[k]=true;
+      else delete bought[k];
+      var si=document.getElementById('si-'+safeKey(k));
+      if(si) si.classList.toggle('bought',t.checked);
+      renderShop();
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
